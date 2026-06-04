@@ -55,8 +55,9 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 @keyframes pulse{50%{box-shadow:0 0 40px rgba(61,255,126,.7)}}
 
 /* =================== PIP-BOY DEVICE =================== */
-#device{min-height:100vh;padding:14px;display:flex;align-items:center;justify-content:center;
+#device{min-height:100vh;padding:14px;align-items:center;justify-content:center;
   background:radial-gradient(120% 90% at 50% 0%,#13180f,#05070a 70%)}
+#device.active{display:flex}
 .device{width:min(960px,100%);background:linear-gradient(160deg,var(--case),var(--case2));
   border-radius:26px;padding:16px;position:relative;
   box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.05),inset 0 -6px 18px rgba(0,0,0,.6)}
