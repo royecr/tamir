@@ -2,592 +2,731 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0f1e">
-<title>VAULT-TMR // הוולט של טמיר</title>
-<meta name="description" content="האתר האישי של טמיר ליבהבר — גיימר, נגן טרומבון ואוהב חיות">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d08">
+<title>PIP-BOY 3000 // טמיר ליבהבר</title>
+<meta name="description" content="ה-Pip-Boy האישי של טמיר ליבהבר — Fallout פוגש רובלוקס">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&family=Rubik:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#070a14;
-  --bg2:#0c1226;
-  --green:#39ff8b;
-  --green-dim:#1f8f54;
-  --amber:#ffb13b;
-  --purple:#7b2ff7;
-  --pink:#ff2d95;
-  --cyan:#22e3ff;
-  --yellow:#ffe14d;
-  --lime:#b6ff3b;
-  --ink:#e9f0ff;
-  --card:#121a33;
-  --line:rgba(255,255,255,.10);
-  --rad:18px;
-  --mono:"Courier New",ui-monospace,monospace;
+  --phos:#3dff7e;          /* phosphor green */
+  --phos-soft:#9bffc4;
+  --phos-dim:#1f7a44;
+  --phos-dark:#0c2e1a;
+  --scr:#04140b;           /* screen background */
+  --scr2:#061d10;
+  --case:#1b1f17;          /* device casing */
+  --case2:#0e120c;
+  --bolt:#2c3326;
+  /* roblox palette */
+  --rsky1:#3aa6ff; --rsky2:#bfe9ff;
+  --rgreen:#4caf2f; --rgreen-d:#2f7a1c;
+  --rred:#e8412b; --ryellow:#ffd21e; --rblue:#1d8bff; --rpurple:#9b3df2; --rorange:#ff8a1e;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;
-  background:radial-gradient(1200px 700px at 80% -10%,#15224a 0%,var(--bg2) 40%,var(--bg) 100%);
-  color:var(--ink);
-  overflow-x:hidden;
-  min-height:100vh;
-  line-height:1.55;
+  background:#05070a;color:var(--phos);min-height:100vh;overflow-x:hidden;line-height:1.5;
 }
-/* ===== floating background blobs ===== */
-.bgfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:float 14s ease-in-out infinite}
-.blob.b1{width:340px;height:340px;background:var(--purple);top:-60px;right:-40px}
-.blob.b2{width:300px;height:300px;background:var(--cyan);bottom:-80px;left:-50px;animation-delay:-4s}
-.blob.b3{width:260px;height:260px;background:var(--pink);top:40%;left:55%;animation-delay:-8s}
-@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-40px) scale(1.12)}}
-
-/* ===== generic ===== */
-.screen{display:none;position:relative;z-index:2;min-height:100vh;padding:18px 16px 110px;max-width:1000px;margin:0 auto;animation:fadeIn .45s ease}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.screen{display:none}
 .screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.center{display:flex;align-items:center;justify-content:center;text-align:center}
-h1,h2,h3{font-family:"Rubik","Heebo",sans-serif;line-height:1.15}
-button{font-family:inherit;cursor:pointer;border:none}
-.glow{text-shadow:0 0 14px currentColor}
+.scanlines{position:absolute;inset:0;pointer-events:none;z-index:30;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 3px 4px)}
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:31;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.65))}
 
-/* ============ BOOT SCREEN ============ */
-#boot{background:#020600}
-#boot.active{display:flex;flex-direction:column;justify-content:center}
-#boot .crt{
-  width:min(720px,94vw);margin:0 auto;color:var(--green);
-  font-family:var(--mono);font-size:clamp(13px,3.6vw,18px);
-  background:
-    repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 3px 4px);
-  border:1px solid #0c4a25;border-radius:10px;padding:22px 18px;
-  box-shadow:0 0 40px rgba(57,255,139,.18),inset 0 0 80px rgba(57,255,139,.06);
-  min-height:60vh;position:relative;overflow:hidden;direction:rtl;
-}
-#boot .crt::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.55));pointer-events:none;animation:flicker 4s infinite}
-@keyframes flicker{0%,97%,100%{opacity:1}98%{opacity:.78}}
-.bootline{white-space:pre-wrap;text-shadow:0 0 8px rgba(57,255,139,.6)}
-.cursor{display:inline-block;width:.6em;height:1.05em;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+/* =================== BOOT =================== */
+#boot{position:fixed;inset:0;background:#020600;display:none;flex-direction:column;justify-content:center;z-index:100}
+#boot.active{display:flex}
+#boot .crt{width:min(760px,94vw);margin:0 auto;color:var(--phos);font-family:"Share Tech Mono","Heebo",monospace;
+  font-size:clamp(13px,3.4vw,18px);background:var(--scr);border:1px solid #0c4a25;border-radius:12px;padding:22px 18px;
+  box-shadow:0 0 50px rgba(61,255,126,.18),inset 0 0 90px rgba(61,255,126,.06);min-height:62vh;position:relative;overflow:hidden;direction:rtl}
+.bootline{white-space:pre-wrap;text-shadow:0 0 8px rgba(61,255,126,.6);position:relative;z-index:2}
+.cursor{display:inline-block;width:.55em;height:1.05em;background:var(--phos);vertical-align:-2px;animation:blink 1s steps(1) infinite;position:relative;z-index:2}
 @keyframes blink{50%{opacity:0}}
-#startBtn{
-  margin:26px auto 0;display:none;background:transparent;color:var(--green);
-  border:2px solid var(--green);border-radius:12px;padding:14px 30px;font-size:18px;font-weight:800;
-  font-family:"Rubik",sans-serif;text-shadow:0 0 12px var(--green);box-shadow:0 0 22px rgba(57,255,139,.35);
-  transition:transform .15s, background .2s;animation:pulse 1.6s infinite}
-#startBtn:hover{background:rgba(57,255,139,.12);transform:scale(1.05)}
-@keyframes pulse{0%,100%{box-shadow:0 0 22px rgba(57,255,139,.35)}50%{box-shadow:0 0 40px rgba(57,255,139,.7)}}
+#startBtn{margin:26px auto 0;display:none;background:transparent;color:var(--phos);border:2px solid var(--phos);
+  border-radius:10px;padding:14px 30px;font-size:18px;font-weight:800;text-shadow:0 0 12px var(--phos);
+  box-shadow:0 0 22px rgba(61,255,126,.35);position:relative;z-index:2;animation:pulse 1.5s infinite}
+#startBtn:hover{background:rgba(61,255,126,.12);transform:scale(1.04)}
+@keyframes pulse{50%{box-shadow:0 0 40px rgba(61,255,126,.7)}}
 
-/* ============ TOP NAV ============ */
-#nav{position:fixed;bottom:0;right:0;left:0;z-index:40;display:none;
-  background:rgba(8,12,28,.86);backdrop-filter:blur(12px);border-top:1px solid var(--line);
-  padding:8px max(8px,env(safe-area-inset-bottom))}
-#nav.show{display:block}
-#nav .navinner{display:flex;gap:6px;max-width:1000px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
-#nav .navinner::-webkit-scrollbar{display:none}
-.navbtn{flex:0 0 auto;background:transparent;color:#9fb0d8;border:1px solid transparent;border-radius:12px;
-  padding:8px 12px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px}
-.navbtn .ic{font-size:19px;line-height:1}
-.navbtn.active{color:#fff;background:linear-gradient(180deg,rgba(123,47,247,.5),rgba(34,227,255,.22));border-color:var(--line)}
+/* =================== PIP-BOY DEVICE =================== */
+#device{min-height:100vh;padding:14px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 0%,#13180f,#05070a 70%)}
+.device{width:min(960px,100%);background:linear-gradient(160deg,var(--case),var(--case2));
+  border-radius:26px;padding:16px;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.05),inset 0 -6px 18px rgba(0,0,0,.6)}
+/* corner bolts */
+.bolt{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a4232,var(--bolt));
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.4),0 1px 1px rgba(255,255,255,.06)}
+.bolt::after{content:"";position:absolute;inset:5px;border-top:2px solid rgba(0,0,0,.5);transform:rotate(35deg)}
+.bolt.tl{top:10px;right:10px}.bolt.tr{top:10px;left:10px}.bolt.bl{bottom:10px;right:10px}.bolt.br{bottom:10px;left:10px}
+.knob{position:absolute;top:50%;width:10px;height:60px;background:linear-gradient(#3a4232,#11140d);border-radius:6px;transform:translateY(-50%)}
+.knob.l{right:-4px}.knob.k2{height:40px;top:30%}
 
-/* ============ HUB ============ */
-.hub-hero{text-align:center;padding:26px 6px 8px}
-.badge{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--green);
-  border:1px solid var(--green-dim);border-radius:999px;padding:4px 14px;margin-bottom:14px;text-shadow:0 0 8px var(--green)}
-.hub-hero h1{font-size:clamp(38px,12vw,76px);font-weight:900;letter-spacing:-1px;
-  background:linear-gradient(90deg,var(--cyan),var(--purple) 45%,var(--pink));
-  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 20px rgba(123,47,247,.5))}
-.hub-hero .sub{color:#aab8df;font-size:clamp(14px,4vw,18px);margin-top:4px}
-.avatarT{width:118px;height:118px;margin:6px auto 10px;border-radius:26px;
-  background:linear-gradient(145deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;
-  font-family:"Rubik";font-weight:900;font-size:56px;color:#fff;
-  box-shadow:0 12px 40px rgba(34,227,255,.35),inset 0 0 0 4px rgba(255,255,255,.12);
-  animation:bob 3.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+.screenwrap{background:var(--scr);border-radius:16px;padding:0;position:relative;overflow:hidden;
+  border:2px solid #060f09;box-shadow:inset 0 0 60px rgba(0,0,0,.8),inset 0 0 120px rgba(61,255,126,.05)}
+.glassflick{position:absolute;inset:0;z-index:32;pointer-events:none;animation:flick 5s infinite}
+@keyframes flick{0%,96%,100%{opacity:0}97%{opacity:.06;background:var(--phos)}98%{opacity:0}}
 
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
-@media(min-width:680px){.grid{grid-template-columns:repeat(3,1fr)}}
-.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);
-  padding:20px 16px;text-align:right;overflow:hidden;transition:transform .18s, box-shadow .2s;color:var(--ink)}
-.tile:hover{transform:translateY(-6px)}
-.tile .em{font-size:38px;display:block;margin-bottom:8px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
-.tile h3{font-size:19px;margin-bottom:3px}
-.tile p{font-size:13px;color:#9fb0d8}
-.tile::before{content:"";position:absolute;inset:0;opacity:.16;background:var(--g);transition:opacity .2s}
-.tile:hover::before{opacity:.32}
-.tile.c1{--g:linear-gradient(135deg,var(--green),transparent)}
-.tile.c2{--g:linear-gradient(135deg,var(--pink),transparent)}
-.tile.c3{--g:linear-gradient(135deg,var(--cyan),transparent)}
-.tile.c4{--g:linear-gradient(135deg,var(--yellow),transparent)}
-.tile.c5{--g:linear-gradient(135deg,var(--purple),transparent)}
-.tile.c6{--g:linear-gradient(135deg,var(--lime),transparent)}
-.tile *{position:relative;z-index:1}
+/* header / brand */
+.pip-top{display:flex;align-items:center;gap:10px;padding:12px 16px 4px;position:relative;z-index:5}
+.pip-brand{font-family:"Share Tech Mono",monospace;letter-spacing:2px;font-size:13px;color:var(--phos-soft);
+  text-shadow:0 0 8px var(--phos);opacity:.9}
+.pip-brand b{color:var(--phos)}
+.pip-batt{margin-inline-start:auto;font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--phos);opacity:.8}
 
-/* ============ section headers ============ */
-.roomhead{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
-.roomhead .rt{font-size:clamp(26px,8vw,42px);font-weight:900}
-.back{margin-inline-start:auto;background:var(--card);border:1px solid var(--line);color:var(--ink);
-  border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px}
-.back:hover{background:#1a2444}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px}
+/* tabs */
+.tabs{display:flex;gap:0;padding:0 10px;position:relative;z-index:5;border-bottom:2px solid var(--phos-dim);
+  overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:transparent;color:var(--phos-dim);padding:9px 14px;font-weight:800;font-size:14px;
+  border:2px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;text-shadow:0 0 6px transparent;white-space:nowrap;
+  transition:.12s;position:relative;top:2px}
+.tab:hover{color:var(--phos-soft)}
+.tab.active{color:#04140b;background:var(--phos);text-shadow:none;box-shadow:0 0 18px rgba(61,255,126,.5)}
+.tab.rbx{color:var(--ryellow);border:2px dashed rgba(255,210,30,.5);border-bottom:none}
+.tab.rbx:hover{background:rgba(255,210,30,.12)}
 
-/* ============ STATS ============ */
-.statrow{margin-bottom:14px}
-.statrow .top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;font-size:15px}
-.statrow .top .v{color:var(--green);font-family:var(--mono)}
-.bar{height:14px;border-radius:8px;background:#0a1024;overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
-.factgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:8px}
-.fact{background:#0c1430;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
-.fact .em{font-size:30px}
-.fact b{display:block;margin-top:6px;font-size:14px}
-.fact span{font-size:12px;color:#9fb0d8}
+/* body */
+.pip-body{position:relative;z-index:5;min-height:62vh;max-height:72vh;overflow-y:auto;padding:16px;scrollbar-width:thin}
+.pip-body::-webkit-scrollbar{width:8px}.pip-body::-webkit-scrollbar-thumb{background:var(--phos-dim);border-radius:8px}
+.panel{display:none;animation:pin .35s ease}
+.panel.active{display:block}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pip-h{font-family:"Share Tech Mono",monospace;font-size:13px;color:var(--phos-soft);letter-spacing:2px;
+  border:1px solid var(--phos-dim);display:inline-block;padding:3px 12px;border-radius:4px;margin-bottom:14px;
+  text-shadow:0 0 8px var(--phos)}
+.pip-text{color:var(--phos);text-shadow:0 0 6px rgba(61,255,126,.35)}
+.pip-text b{color:var(--phos-soft)}
 
-/* ============ FRIENDS ============ */
-.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-@media(min-width:560px){.fgrid{grid-template-columns:repeat(3,1fr)}}
-.fcard{perspective:1000px;height:160px;cursor:pointer}
-.fcard .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
-.fcard.flip .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--rad);display:flex;
-  flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;border:1px solid var(--line)}
-.face.front{background:linear-gradient(160deg,var(--fc1),var(--fc2))}
-.face.back{background:#0c1430;transform:rotateY(180deg);color:#cfe0ff;font-size:14px}
-.face .ava{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;
-  justify-content:center;font-size:30px;margin-bottom:8px}
-.face.front h3{font-size:22px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
-.face.front small{color:rgba(255,255,255,.85);font-size:12px}
-.tap{font-size:11px;color:rgba(255,255,255,.8);margin-top:6px}
+/* footer status */
+.pip-foot{position:relative;z-index:5;display:flex;align-items:center;gap:14px;padding:8px 16px;
+  border-top:2px solid var(--phos-dim);font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--phos)}
+.hp{flex:1;display:flex;align-items:center;gap:6px}
+.hpbar{flex:1;height:9px;background:#06200f;border:1px solid var(--phos-dim);border-radius:3px;overflow:hidden;max-width:160px}
+.hpbar i{display:block;height:100%;width:88%;background:var(--phos);box-shadow:0 0 8px var(--phos)}
 
-/* ============ BIRTHDAY ============ */
-#cdwrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
-.cd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;min-width:74px;text-align:center}
-.cd b{font-size:34px;font-family:"Rubik";display:block;color:var(--yellow);text-shadow:0 0 18px rgba(255,225,77,.5)}
-.cd span{font-size:12px;color:#9fb0d8}
-.bigbtn{display:block;margin:8px auto;background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;
-  font-weight:800;font-size:18px;border-radius:14px;padding:14px 26px;box-shadow:0 10px 30px rgba(255,45,149,.4)}
-.bigbtn:hover{transform:scale(1.04)}
-#confettiCv{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+/* ---- STAT panel ---- */
+.statgrid{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+@media(max-width:560px){.statgrid{grid-template-columns:1fr}}
+.vaultboy{width:130px;justify-self:center}
+.vaultboy svg{width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(61,255,126,.5))}
+.vb-name{text-align:center;font-family:"Share Tech Mono",monospace;margin-top:6px;color:var(--phos-soft);letter-spacing:1px}
+.special{display:flex;flex-direction:column;gap:11px}
+.sp{}
+.sp .row{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:4px;color:var(--phos)}
+.sp .row .v{font-family:"Share Tech Mono",monospace;color:var(--phos-soft)}
+.spbar{height:16px;border:1px solid var(--phos-dim);border-radius:2px;background:repeating-linear-gradient(90deg,#06200f 0 8px,#04140b 8px 9px);overflow:hidden}
+.spbar i{display:block;height:100%;width:0;background:var(--phos);box-shadow:0 0 10px var(--phos);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 
-/* ============ GAME ============ */
-#gameWrap{position:relative;background:#070b1a;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;touch-action:none}
-#gameCv{display:block;width:100%;height:auto;background:linear-gradient(180deg,#0a1330,#070b1a)}
-.hud{display:flex;justify-content:space-between;font-weight:800;padding:10px 14px;font-size:16px}
-.hud .lives{color:var(--pink)}
-.hud .score{color:var(--green);font-family:var(--mono)}
-.gover{position:absolute;inset:0;background:rgba(4,7,18,.9);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+/* ---- INV / DATA cards ---- */
+.invgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.invgrid{grid-template-columns:repeat(3,1fr)}}
+.invcard{border:1px solid var(--phos-dim);border-radius:6px;padding:14px;text-align:center;background:rgba(61,255,126,.03);
+  transition:.15s}
+.invcard:hover{background:rgba(61,255,126,.1);box-shadow:0 0 18px rgba(61,255,126,.25)}
+.invcard .em{font-size:30px;filter:drop-shadow(0 0 6px rgba(61,255,126,.5))}
+.invcard b{display:block;margin-top:6px;color:var(--phos-soft)}
+.invcard span{font-size:12px;color:var(--phos);opacity:.8}
+
+/* ---- friends (contacts) ---- */
+.contacts{display:flex;flex-direction:column;gap:8px}
+.contact{display:flex;align-items:center;gap:12px;border:1px solid var(--phos-dim);border-radius:6px;padding:10px 12px;
+  cursor:pointer;transition:.15s;background:rgba(61,255,126,.02)}
+.contact:hover,.contact.open{background:rgba(61,255,126,.1);box-shadow:0 0 16px rgba(61,255,126,.25)}
+.contact .head{width:40px;height:40px;flex:0 0 40px}
+.contact .head svg{width:100%;height:100%}
+.contact .info{flex:1}
+.contact .info b{font-size:16px;color:var(--phos-soft)}
+.contact .info .st{font-size:12px;font-family:"Share Tech Mono",monospace;color:var(--phos);opacity:.8}
+.contact .bio{font-size:13px;color:var(--phos);max-height:0;overflow:hidden;transition:max-height .3s;width:100%;opacity:.9}
+.contact.open .bio{max-height:60px;margin-top:6px}
+.contact .ping{font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--phos-soft)}
+
+/* ---- birthday ---- */
+.cdrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.cdcell{border:1px solid var(--phos-dim);border-radius:6px;padding:12px 8px;min-width:74px;text-align:center;background:rgba(61,255,126,.03)}
+.cdcell b{display:block;font-family:"Share Tech Mono",monospace;font-size:32px;color:var(--phos-soft);text-shadow:0 0 12px var(--phos)}
+.cdcell span{font-size:12px;color:var(--phos);opacity:.8}
+.pip-btn{display:inline-flex;align-items:center;gap:8px;background:var(--phos);color:#04140b;font-weight:900;font-size:16px;
+  border-radius:8px;padding:12px 22px;box-shadow:0 0 20px rgba(61,255,126,.5);margin-top:6px}
+.pip-btn:hover{transform:scale(1.04)}
+.pip-btn.ghost{background:transparent;color:var(--phos);border:2px solid var(--phos)}
+
+/* ---- quiz ---- */
+.qprog{font-family:"Share Tech Mono",monospace;font-size:13px;color:var(--phos);opacity:.8;margin-bottom:10px}
+.qq{font-size:20px;font-weight:800;color:var(--phos-soft);margin-bottom:14px;text-shadow:0 0 8px rgba(61,255,126,.3)}
+.opt{display:block;width:100%;text-align:right;background:rgba(61,255,126,.04);border:1px solid var(--phos-dim);color:var(--phos);
+  border-radius:6px;padding:12px 16px;margin-bottom:9px;font-size:15px;font-weight:700;transition:.12s}
+.opt:hover{background:rgba(61,255,126,.14)}
+.opt.right{background:var(--phos);color:#04140b}
+.opt.wrong{background:rgba(232,65,43,.25);border-color:#e8412b;color:#ffcaca}
+
+/* ---- terminal ---- */
+#termOut{font-family:"Share Tech Mono","Heebo",monospace;white-space:pre-wrap;font-size:14px;min-height:240px;
+  text-shadow:0 0 6px rgba(61,255,126,.4)}
+#termOut .u{color:var(--phos-soft)}#termOut .w{color:var(--ryellow)}
+.termin{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px dashed var(--phos-dim);padding-top:10px;
+  font-family:"Share Tech Mono",monospace}
+#termIn{flex:1;background:transparent;border:none;outline:none;color:var(--phos);font-family:inherit;font-size:14px}
+
+/* =================== ROBLOX WORLD =================== */
+#roblox{min-height:100vh;background:linear-gradient(180deg,var(--rsky1),var(--rsky2));position:relative;overflow:hidden;
+  font-family:"Rubik","Heebo",sans-serif}
+#roblox.active{display:block}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.9;filter:drop-shadow(0 6px 0 rgba(0,0,0,.05))}
+.rbx-top{position:relative;z-index:6;display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.rbx-back{background:#fff;color:#1b1f17;font-weight:900;border-radius:12px;padding:10px 16px;font-size:15px;
+  box-shadow:0 5px 0 rgba(0,0,0,.18);border:3px solid #0d1a2e}
+.rbx-back:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.rbx-title{font-family:"Rubik";font-weight:900;font-size:clamp(26px,8vw,52px);color:#fff;letter-spacing:-1px;
+  text-shadow:0 3px 0 #1d8bff,0 6px 0 #0d5fc0,0 10px 14px rgba(0,0,0,.25)}
+.rbx-wrap{position:relative;z-index:5;max-width:1000px;margin:0 auto;padding:0 14px 40px}
+
+/* blocky bricks */
+.brick{position:relative;border-radius:6px;background:var(--bc,#e8412b);
+  box-shadow:0 10px 0 var(--bcd,#a52a1a),0 14px 14px rgba(0,0,0,.25);
+  /* studs */
+  background-image:
+    radial-gradient(circle at 25% 30%,rgba(255,255,255,.5) 0 7px,transparent 8px),
+    radial-gradient(circle at 75% 30%,rgba(255,255,255,.5) 0 7px,transparent 8px),
+    radial-gradient(circle at 25% 70%,rgba(255,255,255,.35) 0 7px,transparent 8px),
+    radial-gradient(circle at 75% 70%,rgba(255,255,255,.35) 0 7px,transparent 8px)}
+
+/* scene */
+.scene{position:relative;height:300px;margin:6px 0 18px;display:flex;align-items:flex-end;justify-content:center}
+.baseplate{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:96%;height:60px;border-radius:10px;
+  background:var(--rgreen);box-shadow:0 14px 0 var(--rgreen-d),0 20px 22px rgba(0,0,0,.25);
+  background-image:repeating-radial-gradient(circle at 22px 14px,rgba(255,255,255,.35) 0 6px,transparent 7px 44px),
+    repeating-linear-gradient(90deg,transparent 0 44px,transparent 44px)}
+.floatblk{position:absolute;width:54px;height:54px;animation:bobblk 3s ease-in-out infinite}
+@keyframes bobblk{50%{transform:translateY(-16px) rotate(4deg)}}
+.coin{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,var(--ryellow));
+  border:3px solid #c79b00;box-shadow:0 0 14px rgba(255,210,30,.7);display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#9a7a00;animation:spincoin 2s linear infinite}
+@keyframes spincoin{50%{transform:scaleX(.2)}}
+
+/* blocky avatar */
+.rbxguy{position:relative;width:96px;z-index:3;animation:guybob 2.4s ease-in-out infinite}
+@keyframes guybob{50%{transform:translateY(-10px)}}
+.rbxguy .head{width:62px;height:54px;margin:0 auto;border-radius:8px;background:var(--ryellow);box-shadow:0 6px 0 #c79b00;
+  position:relative}
+.rbxguy .head::before{content:"";position:absolute;top:20px;left:14px;width:8px;height:10px;background:#222;border-radius:2px;
+  box-shadow:26px 0 0 #222}
+.rbxguy .head::after{content:"";position:absolute;top:34px;left:18px;width:26px;height:6px;background:#222;border-radius:3px}
+.rbxguy .torso{width:70px;height:46px;margin:8px auto 0;border-radius:6px;background:var(--rblue);box-shadow:0 6px 0 #0d5fc0;position:relative}
+.rbxguy .arm{position:absolute;top:64px;width:18px;height:46px;border-radius:5px;background:var(--ryellow);box-shadow:0 5px 0 #c79b00}
+.rbxguy .arm.l{right:2px}.rbxguy .arm.r{left:2px}
+.rbxguy .legs{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.rbxguy .leg{width:26px;height:40px;border-radius:5px;background:var(--rgreen);box-shadow:0 5px 0 var(--rgreen-d)}
+
+.rcard{background:#fff;border:4px solid #0d1a2e;border-radius:16px;padding:16px;margin-bottom:14px;color:#13233b;
+  box-shadow:0 8px 0 rgba(13,26,46,.25)}
+.rcard h3{font-family:"Rubik";font-weight:900;font-size:22px;margin-bottom:6px;color:#0d1a2e}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:10px}
+
+/* GAME */
+#gameArea{background:#0d1a2e;border:5px solid #0d1a2e;border-radius:16px;overflow:hidden;box-shadow:0 10px 0 rgba(13,26,46,.3)}
+.ghud{display:flex;justify-content:space-between;align-items:center;background:#0d1a2e;color:#fff;padding:10px 14px;font-family:"Rubik";font-weight:900}
+.ghud .sc{font-size:20px;color:var(--ryellow)}
+.ghud .lv{font-size:18px;letter-spacing:2px}
+#gameWrap{position:relative;line-height:0;touch-action:none}
+#gameCv{display:block;width:100%;height:auto}
+.gover{position:absolute;inset:0;background:rgba(13,26,46,.92);display:none;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:22px;line-height:1.4}
 .gover.show{display:flex}
-.gover h2{font-size:30px;margin-bottom:6px}
-.hint{font-size:13px;color:#9fb0d8;text-align:center;margin-top:8px}
+.gover h2{font-family:"Rubik";font-weight:900;font-size:30px;color:#fff;margin-bottom:8px}
+.gover p{color:#cfe0ff;max-width:340px;margin-bottom:14px}
+.ghint{text-align:center;color:#0d1a2e;font-weight:700;font-size:13px;padding:10px;background:#fff}
 
-/* ============ QUIZ ============ */
-.qbox{min-height:60px}
-.qq{font-size:20px;font-weight:800;margin-bottom:14px}
-.opt{display:block;width:100%;text-align:right;background:#0c1430;border:1px solid var(--line);color:var(--ink);
-  border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:15px;font-weight:600;transition:.15s}
-.opt:hover{background:#16204a;border-color:var(--cyan)}
-.opt.right{background:rgba(57,255,139,.18);border-color:var(--green)}
-.opt.wrong{background:rgba(255,45,149,.18);border-color:var(--pink)}
-.qprog{font-family:var(--mono);color:#9fb0d8;font-size:13px;margin-bottom:10px}
+/* confetti */
+#confettiCv{position:fixed;inset:0;z-index:200;pointer-events:none;display:none}
 
-/* ============ TERMINAL ============ */
-#term{background:#020600;border:1px solid #0c4a25;border-radius:14px;padding:14px;
-  font-family:var(--mono);color:var(--green);min-height:340px;
-  box-shadow:inset 0 0 60px rgba(57,255,139,.06)}
-#termOut{white-space:pre-wrap;font-size:14px;text-shadow:0 0 6px rgba(57,255,139,.4);min-height:240px}
-#termOut .u{color:var(--cyan)}
-#termOut .w{color:var(--amber)}
-.terminput{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px dashed #0c4a25;padding-top:10px}
-.terminput .p{color:var(--green)}
-#termIn{flex:1;background:transparent;border:none;outline:none;color:var(--green);font-family:var(--mono);font-size:14px}
-
-footer{position:relative;z-index:2;text-align:center;color:#5d6c92;font-size:12px;padding:20px}
-
-/* sound toggle */
-#sound{position:fixed;top:12px;left:12px;z-index:50;display:none;background:rgba(8,12,28,.8);
-  border:1px solid var(--line);color:var(--ink);border-radius:50%;width:42px;height:42px;font-size:18px}
+/* sound */
+#sound{position:fixed;top:12px;left:12px;z-index:120;display:none;background:rgba(10,14,8,.85);border:1px solid var(--phos-dim);
+  color:var(--phos);border-radius:50%;width:42px;height:42px;font-size:18px}
 #sound.show{display:block}
 </style>
 </head>
 <body>
 
-<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<button id="sound" title="צליל" onclick="toggleSound()">🔇</button>
 <canvas id="confettiCv"></canvas>
+<button id="sound" title="צליל" onclick="toggleSound()">🔇</button>
 
-<!-- ============ BOOT ============ -->
+<!-- =============== BOOT =============== -->
 <section id="boot" class="screen active">
   <div class="crt">
+    <div class="scanlines"></div><div class="vignette"></div>
     <div id="bootText" class="bootline"></div><span class="cursor" id="cur"></span>
-    <button id="startBtn" onclick="enter()">► כניסה לוולט TMR</button>
+    <button id="startBtn" onclick="enter()">► אתחל את ה-PIP-BOY</button>
   </div>
 </section>
 
-<!-- ============ HUB ============ -->
-<section id="hub" class="screen">
-  <div class="hub-hero">
-    <span class="badge">VAULT-TMR · 111 · מצב: מעולה</span>
-    <div class="avatarT">ט</div>
-    <h1>טמיר ליבהבר</h1>
-    <p class="sub">גיימר · נגן טרומבון · חבר של חיות 🎮🎺🐾</p>
-  </div>
-  <div class="grid">
-    <button class="tile c1" onclick="go('about')"><span class="em">📟</span><h3>מי זה טמיר</h3><p>הנתונים הרשמיים</p></button>
-    <button class="tile c2" onclick="go('friends')"><span class="em">🧑‍🤝‍🧑</span><h3>הכנופיה</h3><p>החברים שלי</p></button>
-    <button class="tile c3" onclick="go('game')"><span class="em">🍗</span><h3>תפוס את האוכל</h3><p>מיני-משחק</p></button>
-    <button class="tile c4" onclick="go('bday')"><span class="em">🎂</span><h3>יום הולדת 12</h3><p>ספירה לאחור</p></button>
-    <button class="tile c5" onclick="go('quiz')"><span class="em">❓</span><h3>חידון</h3><p>כמה מכירים אותי?</p></button>
-    <button class="tile c6" onclick="go('terminal')"><span class="em">⌨️</span><h3>טרמינל סודי</h3><p>הקלידו פקודות</p></button>
-  </div>
-  <footer>נבנה במיוחד עבור טמיר 💚 · VAULT-TMR מערכת הפעלה 4.0</footer>
-</section>
+<!-- =============== PIP-BOY DEVICE =============== -->
+<section id="device" class="screen">
+  <div class="device">
+    <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+    <span class="knob l"></span><span class="knob l k2"></span>
+    <div class="screenwrap">
+      <div class="scanlines"></div><div class="vignette"></div><div class="glassflick"></div>
 
-<!-- ============ ABOUT ============ -->
-<section id="about" class="screen">
-  <div class="roomhead"><span class="rt">📟 מי זה טמיר</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div class="panel">
-    <p style="margin-bottom:6px">שלום, אני <b>טמיר ליבהבר</b>, כיתה ו' ועוד מעט בן 12! 🎉<br>
-    אלה הסטטיסטיקות הרשמיות שלי (כמו ב-Fallout, רק אמיתי):</p>
-  </div>
-  <div class="panel" id="statsPanel">
-    <div class="statrow"><div class="top"><span>🎮 Fallout 4</span><span class="v">95</span></div><div class="bar"><i data-w="95"></i></div></div>
-    <div class="statrow"><div class="top"><span>🟦 רובלוקס</span><span class="v">92</span></div><div class="bar"><i data-w="92"></i></div></div>
-    <div class="statrow"><div class="top"><span>🎺 טרומבון</span><span class="v">88</span></div><div class="bar"><i data-w="88"></i></div></div>
-    <div class="statrow"><div class="top"><span>🐾 אהבת חיות</span><span class="v">100</span></div><div class="bar"><i data-w="100"></i></div></div>
-    <div class="statrow"><div class="top"><span>🎬 צפייה ביוטיוב</span><span class="v">90</span></div><div class="bar"><i data-w="90"></i></div></div>
-    <div class="statrow"><div class="top"><span>🎮 פלייסטיישן</span><span class="v">93</span></div><div class="bar"><i data-w="93"></i></div></div>
-  </div>
-  <div class="panel">
-    <h3 style="margin-bottom:10px">דברים שאני אוהב</h3>
-    <div class="factgrid">
-      <div class="fact"><span class="em">🍗</span><b>שניצל</b><span>האוכל מספר 1</span></div>
-      <div class="fact"><span class="em">🍝</span><b>פסטה</b><span>בלי רוטב, בבקשה!</span></div>
-      <div class="fact"><span class="em">🎺</span><b>טרומבון</b><span>מנגן ומתופף בלב</span></div>
-      <div class="fact"><span class="em">🐶</span><b>בעלי חיים</b><span>חולם על חיה משלי</span></div>
-      <div class="fact"><span class="em">🎮</span><b>פלייסטיישן</b><span>סוני, תמיד</span></div>
-      <div class="fact"><span class="em">👧</span><b>אפרת</b><span>אחות גדולה (כמעט 14)</span></div>
-    </div>
-  </div>
-</section>
+      <div class="pip-top">
+        <span class="pip-brand"><b>PIP-BOY 3000</b> · VAULT-TMR</span>
+        <span class="pip-batt">⚡ 100% · ☢ STABLE</span>
+      </div>
 
-<!-- ============ FRIENDS ============ -->
-<section id="friends" class="screen">
-  <div class="roomhead"><span class="rt">🧑‍🤝‍🧑 הכנופיה</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div class="panel"><p>לחצו על כל כרטיס כדי להפוך אותו 👆</p></div>
-  <div class="fgrid" id="fgrid"></div>
-</section>
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-t="stat" onclick="tab('stat')">סטטוס</button>
+        <button class="tab" data-t="friends" onclick="tab('friends')">קשרים</button>
+        <button class="tab" data-t="data" onclick="tab('data')">מידע</button>
+        <button class="tab" data-t="bday" onclick="tab('bday')">יום-הולדת</button>
+        <button class="tab" data-t="quiz" onclick="tab('quiz')">חידון</button>
+        <button class="tab" data-t="term" onclick="tab('term')">טרמינל</button>
+        <button class="tab rbx" data-t="rbx" onclick="openRoblox()">▶ עולם רובלוקס</button>
+      </div>
 
-<!-- ============ GAME ============ -->
-<section id="game" class="screen">
-  <div class="roomhead"><span class="rt">🍗 תפוס את האוכל</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div class="panel" style="padding:0;overflow:hidden">
-    <div class="hud"><span class="score">ניקוד: <span id="gScore">0</span></span><span class="lives" id="gLives">❤️❤️❤️</span></div>
-    <div id="gameWrap">
-      <canvas id="gameCv" width="700" height="460"></canvas>
-      <div class="gover" id="gOver">
-        <h2 id="gOverTtl">מוכן?</h2>
-        <p id="gOverTxt" style="color:#9fb0d8;max-width:320px">תפסו שניצל 🍗, פסטה 🍝, טרומבון 🎺 ושלט 🎮.<br>אבל היזהרו מהרוטב האדום 🍅 — טמיר אוהב פסטה <b>בלי רוטב</b>!</p>
-        <button class="bigbtn" onclick="startGame()">התחל משחק ▶</button>
+      <div class="pip-body">
+        <!-- STAT -->
+        <div class="panel active" id="p-stat">
+          <span class="pip-h">S.P.E.C.I.A.L · טמיר ליבהבר</span>
+          <div class="statgrid">
+            <div>
+              <div class="vaultboy" id="vbHolder"></div>
+              <div class="vb-name">רמה 12 · LVL UP בקרוב</div>
+            </div>
+            <div class="special" id="special"></div>
+          </div>
+        </div>
+        <!-- FRIENDS -->
+        <div class="panel" id="p-friends">
+          <span class="pip-h">CONTACTS · הכנופיה של טמיר</span>
+          <p class="pip-text" style="margin-bottom:10px;opacity:.85">לחצו על שם כדי לפתוח תיק קשר 👇</p>
+          <div class="contacts" id="contacts"></div>
+        </div>
+        <!-- DATA -->
+        <div class="panel" id="p-data">
+          <span class="pip-h">DATA · מה טמיר אוהב</span>
+          <div class="invgrid" id="invgrid"></div>
+        </div>
+        <!-- BDAY -->
+        <div class="panel" id="p-bday">
+          <span class="pip-h">QUEST · יום הולדת 12</span>
+          <p class="pip-text" style="text-align:center;font-size:17px">יעד הקווסט: <b>24 ביולי</b> — טמיר עולה לרמה <b>12</b>! 🎂</p>
+          <div class="cdrow">
+            <div class="cdcell"><b id="cdD">0</b><span>ימים</span></div>
+            <div class="cdcell"><b id="cdH">0</b><span>שעות</span></div>
+            <div class="cdcell"><b id="cdM">0</b><span>דקות</span></div>
+            <div class="cdcell"><b id="cdS">0</b><span>שניות</span></div>
+          </div>
+          <p class="pip-text" id="cdMsg" style="text-align:center;opacity:.85;margin-bottom:14px"></p>
+          <div style="text-align:center"><button class="pip-btn" onclick="party()">🎉 הפעל מסיבה</button></div>
+        </div>
+        <!-- QUIZ -->
+        <div class="panel" id="p-quiz">
+          <span class="pip-h">V.A.T.S · חידון טמיר</span>
+          <div class="qprog" id="qProg"></div>
+          <div id="qBox"></div>
+        </div>
+        <!-- TERMINAL -->
+        <div class="panel" id="p-term">
+          <span class="pip-h">RobCo TERMLINK</span>
+          <div id="termOut"></div>
+          <div class="termin"><span>TMR:\&gt;</span><input id="termIn" autocomplete="off" placeholder="הקלידו 'עזרה' ואנטר"></div>
+        </div>
+      </div>
+
+      <div class="pip-foot">
+        <div class="hp">HP <div class="hpbar"><i></i></div></div>
+        <span>טמיר ליבהבר</span><span>·</span><span>כיתה ו'</span><span>·</span><span>☢ VAULT-TMR</span>
       </div>
     </div>
   </div>
-  <p class="hint">בנייד: גררו את האצבע. במחשב: הזיזו עכבר או חיצים ←→</p>
 </section>
 
-<!-- ============ BIRTHDAY ============ -->
-<section id="bday" class="screen">
-  <div class="roomhead"><span class="rt">🎂 יום הולדת 12</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div class="panel center" style="flex-direction:column">
-    <p style="font-size:18px">עוד רגע טמיר בן <b style="color:var(--yellow)">12</b>! 🥳<br>יום ההולדת: <b>24 ביולי</b></p>
-    <div id="cdwrap">
-      <div class="cd"><b id="cdD">0</b><span>ימים</span></div>
-      <div class="cd"><b id="cdH">0</b><span>שעות</span></div>
-      <div class="cd"><b id="cdM">0</b><span>דקות</span></div>
-      <div class="cd"><b id="cdS">0</b><span>שניות</span></div>
+<!-- =============== ROBLOX WORLD =============== -->
+<section id="roblox" class="screen">
+  <div id="clouds"></div>
+  <div class="rbx-top">
+    <button class="rbx-back" onclick="closeRoblox()">◀ חזרה ל-Pip-Boy</button>
+    <h1 class="rbx-title">העולם של טמיר 🟦</h1>
+  </div>
+  <div class="rbx-wrap">
+    <div class="scene" id="scene">
+      <div class="baseplate"></div>
+      <div class="rbxguy" id="rbxguy">
+        <div class="head"></div>
+        <div class="torso"><div class="arm l"></div><div class="arm r"></div></div>
+        <div class="legs"><div class="leg"></div><div class="leg"></div></div>
+      </div>
     </div>
-    <p id="cdMsg" style="color:#9fb0d8;font-size:14px"></p>
-    <button class="bigbtn" onclick="party()">🎉 לחצו לחגיגה! 🎉</button>
-  </div>
-  <div class="panel">
-    <h3 style="margin-bottom:8px">מתנת יום הולדת מושלמת לטמיר 🎁</h3>
-    <div class="factgrid">
-      <div class="fact"><span class="em">🎮</span><b>משחק חדש</b><span>לפלייסטיישן</span></div>
-      <div class="fact"><span class="em">🍗</span><b>שניצל ענק</b><span>תמיד מנצח</span></div>
-      <div class="fact"><span class="em">🐾</span><b>אולי חיה?</b><span>החלום הגדול</span></div>
-      <div class="fact"><span class="em">🎺</span><b>תווים חדשים</b><span>לטרומבון</span></div>
+
+    <div class="rcard">
+      <h3>🍗 תפוס את האוכל של טמיר!</h3>
+      <p style="color:#3a5070;font-weight:600;margin-bottom:4px">תפסו שניצל, פסטה, טרומבון ושלט — והיזהרו מהרוטב האדום (טמיר אוהב פסטה <b>בלי רוטב</b>!).</p>
+      <div id="gameArea">
+        <div class="ghud"><span class="sc">⭐ <span id="gScore">0</span></span><span class="lv" id="gLives">❤❤❤</span></div>
+        <div id="gameWrap">
+          <canvas id="gameCv" width="900" height="620"></canvas>
+          <div class="gover show" id="gOver">
+            <h2 id="gOverTtl">מוכנים לשחק?</h2>
+            <p id="gOverTxt">גררו את הסלסלה כדי לתפוס אוכל טוב. כל פריט = נקודות. רוטב אדום = מורידים לב!</p>
+            <button class="pip-btn" onclick="startGame()" style="background:var(--ryellow);box-shadow:0 6px 0 #c79b00">▶ התחל</button>
+          </div>
+        </div>
+        <div class="ghint">📱 גררו את האצבע · 💻 עכבר או חיצים ←→</div>
+      </div>
+    </div>
+
+    <div class="rcard">
+      <h3>🧱 בנו מגדל לטמיר</h3>
+      <p style="color:#3a5070;font-weight:600">לחצו "הוסף בלוק" וכל לחיצה מוסיפה לבנה למגדל. כמה גבוה תגיעו?</p>
+      <div style="display:flex;align-items:flex-end;gap:14px;margin-top:12px;flex-wrap:wrap">
+        <button class="pip-btn" onclick="addBlock()" style="background:var(--rred);color:#fff;box-shadow:0 6px 0 #a52a1a">➕ הוסף בלוק</button>
+        <button class="pip-btn ghost" onclick="resetTower()" style="color:#0d1a2e;border-color:#0d1a2e">איפוס</button>
+        <span style="font-family:Rubik;font-weight:900;color:#0d1a2e">גובה: <span id="towerH">0</span> בלוקים</span>
+      </div>
+      <div id="tower" style="display:flex;flex-direction:column-reverse;align-items:center;gap:4px;margin-top:14px;min-height:20px"></div>
     </div>
   </div>
 </section>
-
-<!-- ============ QUIZ ============ -->
-<section id="quiz" class="screen">
-  <div class="roomhead"><span class="rt">❓ חידון טמיר</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div class="panel">
-    <div class="qprog" id="qProg"></div>
-    <div class="qbox" id="qBox"></div>
-  </div>
-</section>
-
-<!-- ============ TERMINAL ============ -->
-<section id="terminal" class="screen">
-  <div class="roomhead"><span class="rt">⌨️ טרמינל סודי</span><button class="back" onclick="go('hub')">חזרה ←</button></div>
-  <div id="term">
-    <div id="termOut"></div>
-    <div class="terminput"><span class="p">TMR:\&gt;</span><input id="termIn" autocomplete="off" placeholder="הקלידו 'עזרה' ואנטר"></div>
-  </div>
-  <p class="hint">נסו: עזרה · טמיר · חברים · אוכל · אפרת · חיה · משחקים · נקה</p>
-</section>
-
-<!-- ============ BOTTOM NAV ============ -->
-<nav id="nav"><div class="navinner">
-  <button class="navbtn" data-s="hub" onclick="go('hub')"><span class="ic">🏠</span>בית</button>
-  <button class="navbtn" data-s="about" onclick="go('about')"><span class="ic">📟</span>עליי</button>
-  <button class="navbtn" data-s="friends" onclick="go('friends')"><span class="ic">🧑‍🤝‍🧑</span>חברים</button>
-  <button class="navbtn" data-s="game" onclick="go('game')"><span class="ic">🍗</span>משחק</button>
-  <button class="navbtn" data-s="bday" onclick="go('bday')"><span class="ic">🎂</span>יומולדת</button>
-  <button class="navbtn" data-s="quiz" onclick="go('quiz')"><span class="ic">❓</span>חידון</button>
-  <button class="navbtn" data-s="terminal" onclick="go('terminal')"><span class="ic">⌨️</span>טרמינל</button>
-</div></nav>
 
 <script>
-/* ================= SOUND ================= */
-let soundOn=false, actx=null;
+/* ============ SOUND ============ */
+let soundOn=false,actx=null;
 function toggleSound(){soundOn=!soundOn;document.getElementById('sound').textContent=soundOn?'🔊':'🔇';if(soundOn)beep(660,.06)}
-function beep(f=600,d=.05,t='square',v=.05){
-  if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
-  const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;
-  g.gain.value=v;o.connect(g);g.connect(actx.destination);o.start();
-  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d);}catch(e){}
-}
+function beep(f=600,d=.05,t='square',v=.05){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(actx.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d);}catch(e){}}
 
-/* ================= BOOT SEQUENCE ================= */
-const bootLines=[
-"RobCo Industries (TM) Termlink Protocol",
-"מאתחל מערכת VAULT-TMR ...",
-"בודק זיכרון .......... תקין ✓",
-"טוען פרופיל: טמיר ליבהבר",
-"גיל: 11 (טוען שדרוג ל-12...) ✓",
-"תחביבים: גיימינג, טרומבון, חיות ✓",
-"אוכל אהוב: שניצל + פסטה (בלי רוטב!) ✓",
-"מתחבר לכנופיה: לביא, עומר, איתי, לירן, יהונתן ✓",
-"",
-"המערכת מוכנה. ברוכים הבאים."
-];
+/* ============ VAULT-BOY SVG (original line mascot) ============ */
+const vaultBoy=`<svg viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <!-- hair -->
+  <path d="M34 40 q-4 -26 26 -28 q30 2 26 28"/>
+  <path d="M40 22 l6 8 M54 16 l3 9 M68 16 l-1 9 M82 24 l-6 7"/>
+  <!-- head -->
+  <ellipse cx="60" cy="48" rx="26" ry="24"/>
+  <!-- eyes -->
+  <circle cx="50" cy="46" r="3" fill="currentColor"/><circle cx="70" cy="46" r="3" fill="currentColor"/>
+  <!-- big smile -->
+  <path d="M44 56 q16 16 32 0"/>
+  <path d="M48 58 h24"/>
+  <!-- body -->
+  <path d="M60 72 v8"/>
+  <path d="M40 92 q20 -14 40 0 v34 h-40 z"/>
+  <!-- right arm thumbs up -->
+  <path d="M80 96 q18 -4 20 -22"/>
+  <path d="M96 70 q8 -2 6 8 q-2 6 -10 4"/>
+  <!-- left arm -->
+  <path d="M40 96 q-12 6 -10 24"/>
+  <!-- legs -->
+  <path d="M48 126 v18 M72 126 v18"/>
+  <path d="M44 144 h10 M68 144 h10"/>
+</svg>`;
+function miniHead(c){return `<svg viewBox="0 0 60 60" fill="none" stroke="${c||'currentColor'}" stroke-width="3" stroke-linecap="round">
+  <path d="M16 22 q-2 -14 14 -15 q16 1 14 15"/><ellipse cx="30" cy="28" rx="15" ry="14"/>
+  <circle cx="24" cy="27" r="2" fill="${c||'currentColor'}"/><circle cx="36" cy="27" r="2" fill="${c||'currentColor'}"/>
+  <path d="M22 34 q8 9 16 0"/></svg>`;}
+
+/* ============ BOOT ============ */
+const bootLines=["RobCo Industries (TM) Termlink Protocol","אתחול PIP-BOY 3000 ...","בדיקת זיכרון ......... תקין ✓",
+"טוען פרופיל: טמיר ליבהבר","רמה: 11 → משדרג ל-12 (24.7) ✓","מערכת אוכל: שניצל + פסטה (בלי רוטב!) ✓",
+"איתור כנופיה: לביא · עומר · איתי · לירן · יהונתן ✓","טוען מודול: עולם רובלוקס 🟦 ✓","","המערכת מוכנה. לחצו לאתחול."];
 let bi=0,ci=0;const bt=document.getElementById('bootText');
 function typeBoot(){
   if(bi>=bootLines.length){document.getElementById('cur').style.display='none';document.getElementById('startBtn').style.display='block';beep(880,.1);return;}
-  const line=bootLines[bi];
-  if(ci<line.length){bt.textContent+=line[ci];ci++;if(line[ci-1]!==' ')beep(1200,.012,'square',.02);setTimeout(typeBoot,18);}
-  else{bt.textContent+="\n";bi++;ci=0;setTimeout(typeBoot,line===""?120:260);}
+  const l=bootLines[bi];
+  if(ci<l.length){bt.textContent+=l[ci++];if(l[ci-1]!==' ')beep(1200,.01,'square',.02);setTimeout(typeBoot,16);}
+  else{bt.textContent+="\n";bi++;ci=0;setTimeout(typeBoot,l===""?120:240);}
 }
-window.addEventListener('load',()=>{setTimeout(typeBoot,400);buildFriends();initStats();initQuiz();termPrint(termWelcome);startCountdown();});
-
-/* ================= NAV / ROUTER ================= */
-function enter(){beep(440,.12);go('hub');document.getElementById('nav').classList.add('show');document.getElementById('sound').classList.add('show');}
-function go(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const el=document.getElementById(id);el.classList.add('active');
-  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
-  window.scrollTo(0,0);beep(520,.04);
-  if(id==='about')animStats();
-  if(id==='game')resetGameView();
-  if(id==='terminal')setTimeout(()=>document.getElementById('termIn').focus(),250);
-}
-
-/* ================= STATS ================= */
-function initStats(){}
-function animStats(){document.querySelectorAll('#statsPanel .bar i').forEach((b,k)=>{b.style.width='0';setTimeout(()=>b.style.width=b.dataset.w+'%',120+k*90)});}
-
-/* ================= FRIENDS ================= */
-const friends=[
- {n:"לביא",e:"😎",c1:"#7b2ff7",c2:"#22e3ff",b:"חבר אש 🔥 שותף להרפתקאות בגיימינג."},
- {n:"עומר",e:"🚀",c1:"#ff2d95",c2:"#ffb13b",b:"תמיד מביא אנרגיה למשחקים."},
- {n:"איתי",e:"🎮",c1:"#22e3ff",c2:"#b6ff3b",b:"קינג של הקונסולה, שותף לרובלוקס."},
- {n:"לירן",e:"⚡",c1:"#ffe14d",c2:"#ff2d95",b:"מהיר, מצחיק ותמיד בעניינים."},
- {n:"יהונתן",e:"🏆",c1:"#39ff8b",c2:"#22e3ff",b:"אלוף — חבר אמיתי לכל מצב."},
- {n:"אפרת",e:"💖",c1:"#ff6ad5",c2:"#7b2ff7",b:"האחות הגדולה (כמעט 14) — הכי תומכת!"}
-];
-function buildFriends(){
-  const g=document.getElementById('fgrid');
-  g.innerHTML=friends.map((f,i)=>`
-   <div class="fcard" onclick="this.classList.toggle('flip');beep(700,.05)">
-     <div class="inner">
-       <div class="face front" style="--fc1:${f.c1};--fc2:${f.c2}">
-         <div class="ava">${f.e}</div><h3>${f.n}</h3>
-         <small>${i===5?'משפחה':'חבר של טמיר'}</small><div class="tap">לחצו להפיכה</div>
-       </div>
-       <div class="face back"><div class="ava">${f.e}</div>${f.b}</div>
-     </div>
-   </div>`).join('');
-}
-
-/* ================= COUNTDOWN ================= */
-function nextBirthday(){
-  const now=new Date();const y=now.getFullYear();
-  let d=new Date(y,6,24,0,0,0); // July=6
-  if(d<now)d=new Date(y+1,6,24,0,0,0);
-  return d;
-}
-function startCountdown(){
-  function tick(){
-    const now=new Date(),t=nextBirthday()-now;
-    if(t<=0){document.getElementById('cdMsg').textContent="🎉 מזל טוב טמיר! יום הולדת שמח! 🎉";return;}
-    const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),m=Math.floor(t%36e5/6e4),s=Math.floor(t%6e4/1e3);
-    cdD.textContent=d;cdH.textContent=h;cdM.textContent=m;cdS.textContent=s;
-    document.getElementById('cdMsg').textContent=`עוד ${d} ימים לחגיגה הגדולה!`;
-  }
-  tick();setInterval(tick,1000);
-}
-
-/* ================= CONFETTI / PARTY ================= */
-const ccv=document.getElementById('confettiCv'),cx=ccv.getContext('2d');let confetti=[],confTimer=null;
-function sizeConf(){ccv.width=innerWidth;ccv.height=innerHeight;}
-addEventListener('resize',sizeConf);sizeConf();
-function party(){
-  beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(784,.15),240);
-  ccv.style.display='block';confetti=[];
-  const cols=['#7b2ff7','#22e3ff','#ff2d95','#ffe14d','#39ff8b','#ff6ad5'];
-  for(let i=0;i<160;i++)confetti.push({x:Math.random()*ccv.width,y:-20-Math.random()*ccv.height,
-    s:6+Math.random()*8,c:cols[i%cols.length],vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4});
-  if(confTimer)cancelAnimationFrame(confTimer);drawConf();
-  setTimeout(()=>{ccv.style.display='none';cancelAnimationFrame(confTimer);},5200);
-}
-function drawConf(){
-  cx.clearRect(0,0,ccv.width,ccv.height);
-  confetti.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;
-    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
-  confetti=confetti.filter(p=>p.y<ccv.height+30);
-  if(confetti.length)confTimer=requestAnimationFrame(drawConf);else ccv.style.display='none';
-}
-
-/* ================= QUIZ ================= */
-const quiz=[
- {q:"מה האוכל האהוב על טמיר?",o:["סושי","שניצל 🍗","פיצה","המבורגר"],a:1},
- {q:"איך טמיר אוהב את הפסטה שלו?",o:["עם המון רוטב","בלי רוטב!","עם קטשופ","ברוטב שמנת"],a:1},
- {q:"באיזה כלי נגינה טמיר מנגן?",o:["גיטרה","חצוצרה","טרומבון 🎺","תופים"],a:2},
- {q:"איזו קונסולה טמיר אוהב?",o:["אקסבוקס","פלייסטיישן 🎮","נינטנדו","מחשב בלבד"],a:1},
- {q:"מה השם של האחות הגדולה?",o:["נועה","אפרת 💖","שירה","מאיה"],a:1},
- {q:"איזה משחק טמיר הכי אוהב?",o:["מיינקראפט","פורטנייט","Fallout 4 ☢️","פיפא"],a:2},
- {q:"מה טמיר ממש רוצה שיהיה לו?",o:["רחפן","בעל חיים 🐾","אופניים","טלפון חדש"],a:1}
-];
-let qi=0,qScore=0;
-function initQuiz(){qi=0;qScore=0;renderQ();}
-function renderQ(){
-  const box=document.getElementById('qBox'),prog=document.getElementById('qProg');
-  if(qi>=quiz.length){
-    let msg=qScore>=6?"וואו! אתה מכיר את טמיר מעולה! 🏆":qScore>=4?"יפה מאוד! אתה ממש חבר אמיתי 😎":"לא רע! בוא נכיר את טמיר יותר 🙂";
-    prog.textContent="";
-    box.innerHTML=`<div class="qq">סיימת! 🎉</div><p style="font-size:18px">ניקוד: <b style="color:var(--green)">${qScore}/${quiz.length}</b></p>
-      <p style="margin:10px 0;color:#cfe0ff">${msg}</p><button class="bigbtn" onclick="initQuiz()">לשחק שוב 🔁</button>`;
-    if(qScore>=6)party();return;
-  }
-  const it=quiz[qi];prog.textContent=`שאלה ${qi+1} מתוך ${quiz.length}`;
-  box.innerHTML=`<div class="qq">${it.q}</div>`+it.o.map((o,k)=>`<button class="opt" onclick="answer(${k})">${o}</button>`).join('');
-}
-function answer(k){
-  const it=quiz[qi],opts=document.querySelectorAll('#qBox .opt');
-  opts.forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add('right');if(j===k&&k!==it.a)b.classList.add('wrong');});
-  if(k===it.a){qScore++;beep(880,.1);}else beep(160,.18,'sawtooth',.06);
-  qi++;setTimeout(renderQ,900);
-}
-
-/* ================= TERMINAL ================= */
-const termWelcome=`╔══════════════════════════╗
-   VAULT-TMR  טרמינל  v4.0
-╚══════════════════════════╝
-ברוכים הבאים! הקלידו <span class="u">עזרה</span> לרשימת הפקודות.\n`;
-const cmds={
- "עזרה":`פקודות זמינות:\n  <span class="u">טמיר</span> · מי זה טמיר\n  <span class="u">חברים</span> · הכנופיה\n  <span class="u">אוכל</span> · האוכל האהוב\n  <span class="u">אפרת</span> · האחות הגדולה\n  <span class="u">חיה</span> · החלום על בעל חיים\n  <span class="u">משחקים</span> · גיימינג\n  <span class="u">טרומבון</span> · מוזיקה\n  <span class="u">נקה</span> · ניקוי מסך`,
- "help":"❓ הקלידו 'עזרה' בעברית",
- "טמיר":"👦 טמיר ליבהבר, כיתה ו', עוד מעט בן 12. גיימר, נגן טרומבון ואוהב חיות בטירוף!",
- "חברים":"🧑‍🤝‍🧑 הכנופיה: לביא, עומר, איתי, לירן, יהונתן (ועוד!).",
- "אוכל":"🍗 שניצל = מלך. 🍝 פסטה = כן, אבל <span class='w'>בלי רוטב</span>!",
- "אפרת":"💖 אפרת — האחות הגדולה, כמעט בת 14. הכי תומכת!",
- "חיה":"🐾 לטמיר אין עדיין חיה... אבל הוא ממש ממש רוצה אחת. (רמז ליום הולדת? 🎁)",
- "משחקים":"🎮 Fallout 4 ☢️ + רובלוקס 🟦 בפלייסטיישן. אלוף!",
- "טרומבון":"🎺 טמיר מנגן בטרומבון. פום-פום-פוםם!",
- "סוני":"🎮 פלייסטיישן לנצח!",
- "ביצה":"🥚 גילית ביצת פסחא! טמיר הכי אלוף בעולם 🏆"
-};
-function termPrint(t){const o=document.getElementById('termOut');o.innerHTML+=t+"\n";o.parentElement.scrollTop=o.parentElement.scrollHeight;}
-document.getElementById('termIn').addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;
-  const v=e.target.value.trim();if(!v)return;e.target.value='';
-  termPrint(`<span class="u">TMR:\\&gt;</span> ${v}`);beep(700,.04);
-  const k=v.toLowerCase();
-  if(k==='נקה'||k==='clear'){document.getElementById('termOut').innerHTML='';return;}
-  termPrint(cmds[v]||cmds[k]||`❌ פקודה לא מוכרת: "${v}". הקלידו <span class="u">עזרה</span>.`);
+window.addEventListener('load',()=>{
+  setTimeout(typeBoot,400);
+  document.getElementById('vbHolder').innerHTML=vaultBoy;
+  buildSpecial();buildContacts();buildData();initQuiz();termPrint(termWelcome);startCountdown();makeClouds();
 });
 
-/* ================= MINI GAME ================= */
+/* ============ NAV ============ */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function enter(){beep(440,.12);show('device');document.getElementById('sound').classList.add('show');tab('stat');}
+function tab(t){
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  document.querySelectorAll('.pip-body .panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+t).classList.add('active');beep(520,.04);
+  if(t==='stat')animSpecial();
+  if(t==='term')setTimeout(()=>document.getElementById('termIn').focus(),200);
+}
+function openRoblox(){beep(700,.1);show('roblox');setTimeout(fitGame,150);}
+function closeRoblox(){beep(420,.08);stopGame();show('device');}
+
+/* ============ SPECIAL STATS ============ */
+const special=[["🎮 Fallout 4",95],["🟦 רובלוקס",92],["🎺 טרומבון",88],["🐾 אהבת חיות",100],["🎬 יוטיוב",90],["🕹️ פלייסטיישן",93]];
+function buildSpecial(){document.getElementById('special').innerHTML=special.map(s=>
+ `<div class="sp"><div class="row"><span>${s[0]}</span><span class="v">${s[1]}</span></div><div class="spbar"><i data-w="${s[1]}"></i></div></div>`).join('');}
+function animSpecial(){document.querySelectorAll('#special .spbar i').forEach((b,k)=>{b.style.width='0';setTimeout(()=>b.style.width=b.dataset.w+'%',120+k*90)});}
+
+/* ============ CONTACTS ============ */
+const friends=[
+ {n:"לביא",c:"#3dff7e",st:"ONLINE",b:"שותף האש להרפתקאות גיימינג 🔥"},
+ {n:"עומר",c:"#3dff7e",st:"ONLINE",b:"מביא אנרגיה לכל משחק 🚀"},
+ {n:"איתי",c:"#3dff7e",st:"IN-GAME",b:"קינג של הקונסולה, שותף לרובלוקס 🎮"},
+ {n:"לירן",c:"#3dff7e",st:"ONLINE",b:"מהיר, מצחיק ותמיד בעניינים ⚡"},
+ {n:"יהונתן",c:"#3dff7e",st:"ONLINE",b:"אלוף וחבר אמיתי לכל מצב 🏆"},
+ {n:"אפרת",c:"#9bffc4",st:"משפחה",b:"האחות הגדולה (כמעט 14) — הכי תומכת 💚"}
+];
+function buildContacts(){document.getElementById('contacts').innerHTML=friends.map((f,i)=>
+ `<div class="contact" onclick="this.classList.toggle('open');beep(700,.05)">
+   <div class="head">${miniHead(f.c)}</div>
+   <div class="info"><b>${f.n}</b> <span class="st">[${f.st}]</span><div class="bio">${f.b}</div></div>
+   <span class="ping">▮▮▮</span></div>`).join('');}
+
+/* ============ DATA ============ */
+const data=[["🍗","שניצל","האוכל מספר 1"],["🍝","פסטה","בלי רוטב, בבקשה!"],["🎺","טרומבון","מנגן בלב"],
+["🐶","בעלי חיים","החלום הגדול"],["🕹️","פלייסטיישן","סוני תמיד"],["☢️","Fallout 4","הוולט קורא"]];
+function buildData(){document.getElementById('invgrid').innerHTML=data.map(d=>
+ `<div class="invcard"><div class="em">${d[0]}</div><b>${d[1]}</b><span>${d[2]}</span></div>`).join('');}
+
+/* ============ COUNTDOWN ============ */
+function nextBday(){const n=new Date(),y=n.getFullYear();let d=new Date(y,6,24);if(d<n)d=new Date(y+1,6,24);return d;}
+function startCountdown(){function t(){const n=new Date(),x=nextBday()-n;
+  if(x<=0){document.getElementById('cdMsg').textContent="🎉 מזל טוב טמיר! יום הולדת שמח!";return;}
+  const d=Math.floor(x/864e5),h=Math.floor(x%864e5/36e5),m=Math.floor(x%36e5/6e4),s=Math.floor(x%6e4/1e3);
+  cdD.textContent=d;cdH.textContent=h;cdM.textContent=m;cdS.textContent=s;
+  document.getElementById('cdMsg').textContent=`עוד ${d} ימים, ${h} שעות לקווסט!`;}t();setInterval(t,1000);}
+
+/* ============ CONFETTI ============ */
+const ccv=document.getElementById('confettiCv'),cx=ccv.getContext('2d');let conf=[],ct=null;
+function sizeC(){ccv.width=innerWidth;ccv.height=innerHeight}addEventListener('resize',sizeC);sizeC();
+function party(){beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(784,.15),240);
+  ccv.style.display='block';conf=[];const cols=['#3dff7e','#ffd21e','#e8412b','#1d8bff','#9b3df2','#ff8a1e'];
+  for(let i=0;i<170;i++)conf.push({x:Math.random()*ccv.width,y:-20-Math.random()*ccv.height,s:6+Math.random()*9,
+   c:cols[i%cols.length],vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4});
+  if(ct)cancelAnimationFrame(ct);drawC();setTimeout(()=>{cancelAnimationFrame(ct);ccv.style.display='none'},5200);}
+function drawC(){cx.clearRect(0,0,ccv.width,ccv.height);conf.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
+  conf=conf.filter(p=>p.y<ccv.height+30);if(conf.length)ct=requestAnimationFrame(drawC);else ccv.style.display='none';}
+
+/* ============ QUIZ ============ */
+const quiz=[
+ {q:"מה האוכל האהוב על טמיר?",o:["סושי","שניצל 🍗","פיצה","המבורגר"],a:1},
+ {q:"איך טמיר אוהב את הפסטה?",o:["עם המון רוטב","בלי רוטב!","עם קטשופ","ברוטב שמנת"],a:1},
+ {q:"באיזה כלי טמיר מנגן?",o:["גיטרה","חצוצרה","טרומבון 🎺","תופים"],a:2},
+ {q:"איזו קונסולה טמיר אוהב?",o:["אקסבוקס","פלייסטיישן 🕹️","נינטנדו","רק מחשב"],a:1},
+ {q:"מה שם האחות הגדולה?",o:["נועה","אפרת 💚","שירה","מאיה"],a:1},
+ {q:"איזה משחק טמיר הכי אוהב?",o:["מיינקראפט","פיפא","Fallout 4 ☢️","פורטנייט"],a:2},
+ {q:"מה טמיר ממש רוצה?",o:["רחפן","בעל חיים 🐾","אופניים","טלפון"],a:1}
+];
+let qi=0,qs=0;
+function initQuiz(){qi=0;qs=0;renderQ();}
+function renderQ(){const box=document.getElementById('qBox'),pr=document.getElementById('qProg');
+  if(qi>=quiz.length){pr.textContent="";let m=qs>=6?"🏆 אלוף! אתה מכיר את טמיר מצוין!":qs>=4?"😎 יפה! חבר אמיתי!":"🙂 בוא נכיר אותו יותר!";
+    box.innerHTML=`<div class="qq">סיימת! 🎉</div><p class="pip-text" style="font-size:18px">ניקוד: <b>${qs}/${quiz.length}</b></p>
+     <p class="pip-text" style="margin:8px 0 14px">${m}</p><button class="pip-btn" onclick="initQuiz()">🔁 שחק שוב</button>`;
+    if(qs>=6)party();return;}
+  const it=quiz[qi];pr.textContent=`שאלה ${qi+1}/${quiz.length}`;
+  box.innerHTML=`<div class="qq">${it.q}</div>`+it.o.map((o,k)=>`<button class="opt" onclick="answer(${k})">${o}</button>`).join('');}
+function answer(k){const it=quiz[qi],os=document.querySelectorAll('#qBox .opt');
+  os.forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add('right');if(j===k&&k!==it.a)b.classList.add('wrong')});
+  if(k===it.a){qs++;beep(880,.1)}else beep(160,.18,'sawtooth',.06);qi++;setTimeout(renderQ,850);}
+
+/* ============ TERMINAL ============ */
+const termWelcome=`RobCo TERMLINK · VAULT-TMR\nהקלידו <span class="u">עזרה</span> לרשימת פקודות.\n`;
+const cmds={"עזרה":`פקודות:\n  <span class="u">טמיר</span> <span class="u">חברים</span> <span class="u">אוכל</span> <span class="u">אפרת</span> <span class="u">חיה</span> <span class="u">משחקים</span> <span class="u">טרומבון</span> <span class="u">רובלוקס</span> <span class="u">נקה</span>`,
+ "טמיר":"👦 טמיר ליבהבר, כיתה ו', עוד מעט בן 12. גיימר, נגן טרומבון ואוהב חיות!",
+ "חברים":"🧑‍🤝‍🧑 לביא · עומר · איתי · לירן · יהונתן (ועוד!)",
+ "אוכל":"🍗 שניצל = מלך. 🍝 פסטה = כן, אבל <span class='w'>בלי רוטב</span>!",
+ "אפרת":"💚 אפרת — האחות הגדולה, כמעט 14. הכי תומכת!",
+ "חיה":"🐾 לטמיר אין עדיין חיה, אבל הוא ממש רוצה אחת. (רמז ליום הולדת 🎁)",
+ "משחקים":"🎮 Fallout 4 ☢️ + רובלוקס 🟦 בפלייסטיישן.",
+ "טרומבון":"🎺 פום-פום-פוםם! טמיר מנגן בטרומבון.",
+ "רובלוקס":"🟦 פתחו את טאב 'עולם רובלוקס' למעלה ותשחקו!",
+ "ביצה":"🥚 איסטר-אג! טמיר הכי אלוף בעולם 🏆"};
+function termPrint(t){const o=document.getElementById('termOut');o.innerHTML+=t+"\n";o.scrollTop=o.scrollHeight;}
+document.getElementById('termIn').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
+  e.target.value='';termPrint(`<span class="u">TMR:\\&gt;</span> ${v}`);beep(700,.04);const k=v.toLowerCase();
+  if(v==='נקה'||k==='clear'){document.getElementById('termOut').innerHTML='';return;}
+  termPrint(cmds[v]||cmds[k]||`❌ פקודה לא מוכרת: "${v}". הקלידו <span class="u">עזרה</span>.`);});
+
+/* ============ ROBLOX: clouds + tower ============ */
+function makeClouds(){const c=document.getElementById('clouds');for(let i=0;i<6;i++){const d=document.createElement('div');
+  d.className='cloud';const w=70+Math.random()*120;d.style.width=w+'px';d.style.height=(w*0.4)+'px';
+  d.style.top=(5+Math.random()*40)+'%';d.style.left=(Math.random()*90)+'%';
+  d.style.animation=`cfloat ${18+Math.random()*16}s linear ${-Math.random()*20}s infinite`;c.appendChild(d);} }
+const cloudKf=document.createElement('style');cloudKf.textContent="@keyframes cfloat{from{transform:translateX(120px)}to{transform:translateX(-130vw)}}";document.head.appendChild(cloudKf);
+let towerN=0;const towerCols=[["#e8412b","#a52a1a"],["#1d8bff","#0d5fc0"],["#ffd21e","#c79b00"],["#4caf2f","#2f7a1c"],["#9b3df2","#6a23ad"],["#ff8a1e","#c45f00"]];
+function addBlock(){towerN++;document.getElementById('towerH').textContent=towerN;const t=document.getElementById('tower');
+  const c=towerCols[towerN%towerCols.length];const b=document.createElement('div');b.className='brick';
+  b.style.cssText=`--bc:${c[0]};--bcd:${c[1]};width:${110-Math.min(towerN*2,40)}px;height:30px;`;b.animate?b.animate([{transform:'translateY(-20px)',opacity:0},{transform:'none',opacity:1}],{duration:250}):0;
+  t.appendChild(b);beep(500+towerN*20,.05);if(towerN===15){party();}}
+function resetTower(){towerN=0;document.getElementById('towerH').textContent=0;document.getElementById('tower').innerHTML='';beep(300,.08);}
+
+/* ============ GAME (Roblox style, clear & big) ============ */
 const cv=document.getElementById('gameCv'),g=cv.getContext('2d');
-let gW=700,gH=460,player,items,score,lives,playing=false,spawnT=0,raf=null,gKeys={};
-const GOOD=[{e:"🍗",p:10},{e:"🍝",p:10},{e:"🎺",p:15},{e:"🎮",p:15}],BAD={e:"🍅",p:0};
-function resetGameView(){
-  playing=false;if(raf)cancelAnimationFrame(raf);
-  document.getElementById('gOver').classList.add('show');
-  document.getElementById('gOverTtl').textContent="מוכן?";
-  document.getElementById('gOverTxt').innerHTML="תפסו שניצל 🍗, פסטה 🍝, טרומבון 🎺 ושלט 🎮.<br>אבל היזהרו מהרוטב האדום 🍅 — טמיר אוהב פסטה <b>בלי רוטב</b>!";
-  drawStatic();
+let W=900,H=620,cart,items,score,lives,spawnT,playing=false,raf=null,keys={},shake=0,pops=[];
+const GOOD=[{t:"שניצל",e:"🍗",bc:"#e8412b",p:10},{t:"פסטה",e:"🍝",bc:"#ffd21e",p:10},
+ {t:"טרומבון",e:"🎺",bc:"#9b3df2",p:15},{t:"שלט",e:"🎮",bc:"#1d8bff",p:15}];
+const BAD={t:"רוטב",e:"🍅",bc:"#b30000",p:0};
+function fitGame(){const wrap=document.getElementById('gameWrap');const w=wrap.clientWidth||900;W=w;H=Math.max(440,Math.min(Math.round(w*0.72),620));
+  cv.width=W;cv.height=H;if(cart)cart.y=H-58;drawBG();if(!playing)drawScene();}
+addEventListener('resize',()=>{if(document.getElementById('roblox').classList.contains('active'))fitGame();});
+function drawBG(){
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#3aa6ff");sky.addColorStop(1,"#bfe9ff");g.fillStyle=sky;g.fillRect(0,0,W,H);
+  // clouds
+  g.fillStyle="rgba(255,255,255,.85)";for(let i=0;i<4;i++){const cxp=(i*257+(Date.now()/40))%(W+160)-80,cyp=50+i*46;
+    g.beginPath();g.ellipse(cxp,cyp,40,18,0,0,7);g.ellipse(cxp+30,cyp+6,30,15,0,0,7);g.ellipse(cxp-28,cyp+6,26,13,0,0,7);g.fill();}
+  // green stud baseplate strip
+  g.fillStyle="#4caf2f";g.fillRect(0,H-26,W,26);g.fillStyle="#3a8a24";g.fillRect(0,H-26,W,5);
+  g.fillStyle="rgba(255,255,255,.3)";for(let x=18;x<W;x+=42){g.beginPath();g.arc(x,H-14,5,0,7);g.fill();}
 }
-function drawStatic(){g.clearRect(0,0,gW,gH);}
-function startGame(){
-  document.getElementById('gOver').classList.remove('show');
-  player={x:gW/2,w:78,y:gH-46};items=[];score=0;lives=3;spawnT=0;playing=true;
-  updHUD();if(raf)cancelAnimationFrame(raf);loop();
+function drawScene(){ // idle preview with cart
+  drawCart(W/2,H-58);
 }
-function updHUD(){document.getElementById('gScore').textContent=score;document.getElementById('gLives').textContent="❤️".repeat(lives)||"💔";}
-function spawn(){
-  const bad=Math.random()<0.28;const it=bad?BAD:GOOD[Math.floor(Math.random()*GOOD.length)];
-  items.push({x:30+Math.random()*(gW-60),y:-30,e:it.e,p:it.p,bad,v:2.4+Math.random()*2.4+score*0.002});
-}
-function loop(){
-  if(!playing)return;
-  g.clearRect(0,0,gW,gH);
-  // moving stars bg
-  g.fillStyle="rgba(255,255,255,.06)";for(let i=0;i<26;i++){const yy=(Date.now()/16+i*40)%gH;g.fillRect((i*53)%gW,yy,2,2);}
-  // keyboard move
-  if(gKeys.left)player.x-=7;if(gKeys.right)player.x+=7;
-  player.x=Math.max(player.w/2,Math.min(gW-player.w/2,player.x));
-  // plate
-  g.font="46px serif";g.textAlign="center";g.textBaseline="middle";
-  g.fillText("🧺",player.x,player.y);
-  // spawn
-  spawnT++;if(spawnT>Math.max(26,60-score*0.05)){spawnT=0;spawn();}
-  // items
-  g.font="34px serif";
-  for(let i=items.length-1;i>=0;i--){const it=items[i];it.y+=it.v;g.fillText(it.e,it.x,it.y);
-    if(it.y>player.y-30&&it.y<player.y+24&&Math.abs(it.x-player.x)<player.w/2+14){
-      if(it.bad){lives--;beep(140,.2,'sawtooth',.06);flash('#ff2d95');if(lives<=0){return gameOver();}}
-      else{score+=it.p;beep(900,.05);}
-      items.splice(i,1);updHUD();continue;}
-    if(it.y>gH+30){if(!it.bad){/* missed good = nothing */}items.splice(i,1);}
-  }
-  raf=requestAnimationFrame(loop);
-}
-let flashC=null;
-function flash(c){flashC=c;setTimeout(()=>flashC=null,120);if(flashC){g.fillStyle="rgba(255,45,149,.18)";g.fillRect(0,0,gW,gH);}}
-function gameOver(){
-  playing=false;if(raf)cancelAnimationFrame(raf);
-  const ov=document.getElementById('gOver');ov.classList.add('show');
+function rrect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawCart(x,y){const w=Math.max(90,W*0.16),h=34;
+  g.save();g.translate(x,y);
+  g.fillStyle="#0d5fc0";rrect(-w/2,-h/2+6,w,h,10);g.fill();      // depth
+  g.fillStyle="#1d8bff";rrect(-w/2,-h/2,w,h,10);g.fill();        // top
+  g.fillStyle="rgba(255,255,255,.45)";                            // studs
+  for(let i=-1;i<=1;i++){g.beginPath();g.arc(i*w*0.28,-h/2+9,6,0,7);g.fill();}
+  g.restore();return w;}
+function drawTile(it){const s=it.s;g.save();g.translate(it.x,it.y);
+  g.fillStyle=shade(it.bc,-30);rrect(-s/2,-s/2+6,s,s,12);g.fill();
+  g.fillStyle=it.bc;rrect(-s/2,-s/2,s,s,12);g.fill();
+  g.fillStyle="rgba(255,255,255,.4)";g.beginPath();g.arc(-s*0.22,-s*0.22,5,0,7);g.arc(s*0.22,-s*0.22,5,0,7);g.fill();
+  g.font=`${Math.round(s*0.42)}px serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(it.e,0,-s*0.04);
+  g.font=`900 ${Math.round(s*0.2)}px Rubik,Heebo,sans-serif`;g.fillStyle="#fff";g.fillText(it.t,0,s*0.3);
+  g.restore();}
+function shade(hex,amt){let c=hex.replace('#','');const n=parseInt(c,16);let r=(n>>16)+amt,gg=((n>>8)&255)+amt,b=(n&255)+amt;
+  r=Math.max(0,Math.min(255,r));gg=Math.max(0,Math.min(255,gg));b=Math.max(0,Math.min(255,b));return`rgb(${r},${gg},${b})`;}
+function startGame(){document.getElementById('gOver').classList.remove('show');fitGame();
+  cart={x:W/2,y:H-58,w:120};items=[];score=0;lives=3;spawnT=0;pops=[];playing=true;hud();if(raf)cancelAnimationFrame(raf);loop();}
+function stopGame(){playing=false;if(raf)cancelAnimationFrame(raf);}
+function hud(){document.getElementById('gScore').textContent=score;document.getElementById('gLives').textContent="❤".repeat(lives)||"💔";}
+function spawn(){const bad=Math.random()<0.26;const src=bad?BAD:GOOD[Math.floor(Math.random()*GOOD.length)];
+  items.push({x:40+Math.random()*(W-80),y:-40,s:Math.max(46,W*0.075),...src,bad,v:2.6+Math.random()*2.2+score*0.004});}
+function loop(){if(!playing)return;
+  drawBG();
+  let ox=0,oy=0;if(shake>0){ox=(Math.random()-.5)*shake;oy=(Math.random()-.5)*shake;shake*=.85;if(shake<.5)shake=0;}
+  g.save();g.translate(ox,oy);
+  if(keys.l)cart.x-=9;if(keys.r)cart.x+=9;
+  const cw=drawCart(cart.x,cart.y);cart.w=cw;
+  cart.x=Math.max(cw/2,Math.min(W-cw/2,cart.x));
+  spawnT++;if(spawnT>Math.max(24,56-score*0.06)){spawnT=0;spawn();}
+  for(let i=items.length-1;i>=0;i--){const it=items[i];it.y+=it.v;drawTile(it);
+    if(it.y>cart.y-30&&it.y<cart.y+30&&Math.abs(it.x-cart.x)<cw/2+it.s/2-6){
+      if(it.bad){lives--;beep(140,.2,'sawtooth',.06);shake=16;pop(it.x,it.y,"-1 ❤","#ff5a5a");if(lives<=0){g.restore();return over();}}
+      else{score+=it.p;beep(900,.05);pop(it.x,it.y,"+"+it.p,"#fff");}
+      items.splice(i,1);hud();continue;}
+    if(it.y>H+40)items.splice(i,1);}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=1.2;p.life--;g.globalAlpha=Math.max(0,p.life/40);
+    g.font="900 22px Rubik,Heebo,sans-serif";g.fillStyle=p.c;g.textAlign="center";g.fillText(p.txt,p.x,p.y);g.globalAlpha=1;
+    if(p.life<=0)pops.splice(i,1);}
+  g.restore();
+  raf=requestAnimationFrame(loop);}
+function pop(x,y,txt,c){pops.push({x,y,txt,c,life:40});}
+function over(){playing=false;if(raf)cancelAnimationFrame(raf);const ov=document.getElementById('gOver');ov.classList.add('show');
   document.getElementById('gOverTtl').textContent="המשחק נגמר!";
-  let m=score>=200?"שיא אלוף! טמיר גאה בך 🏆":score>=100?"מעולה! ניקוד שווה 🎮":"כל הכבוד! נסה שוב 💪";
-  document.getElementById('gOverTxt').innerHTML=`הניקוד שלך: <b style="color:var(--green);font-size:26px">${score}</b><br>${m}`;
-  ov.querySelector('.bigbtn').textContent="שחק שוב ▶";
-  if(score>=200)party();
-}
-/* controls: mouse / touch / keys */
-function ptr(e){if(!playing)return;const r=cv.getBoundingClientRect();const cxp=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
-  player.x=cxp*(gW/r.width);}
+  let m=score>=200?"🏆 שיא אלוף! טמיר גאה בך":score>=100?"🎮 מעולה!":"💪 כל הכבוד, נסה שוב!";
+  document.getElementById('gOverTxt').innerHTML=`הניקוד שלך: <b style="color:#ffd21e;font-size:26px">${score}</b><br>${m}`;
+  ov.querySelector('.pip-btn').textContent="▶ שחק שוב";if(score>=200)party();}
+function ptr(e){if(!playing)return;const r=cv.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;cart.x=x*(W/r.width);}
 cv.addEventListener('mousemove',ptr);
-cv.addEventListener('touchmove',e=>{ptr(e);e.preventDefault();},{passive:false});
-cv.addEventListener('touchstart',e=>{ptr(e);e.preventDefault();},{passive:false});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')gKeys.left=1;if(e.key==='ArrowRight')gKeys.right=1;});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft')gKeys.left=0;if(e.key==='ArrowRight')gKeys.right=0;});
-/* responsive canvas internal size */
-function fitCanvas(){const wrap=document.getElementById('gameWrap');const w=wrap.clientWidth||700;gW=w;gH=Math.round(w*0.66);cv.width=gW;cv.height=gH;if(!playing)drawStatic();if(player)player.y=gH-46;}
-addEventListener('resize',fitCanvas);setTimeout(fitCanvas,300);
+cv.addEventListener('touchmove',e=>{ptr(e);e.preventDefault()},{passive:false});
+cv.addEventListener('touchstart',e=>{ptr(e);e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.l=1;if(e.key==='ArrowRight')keys.r=1;});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=0;if(e.key==='ArrowRight')keys.r=0;});
+</script>
+</body>
+</html>
+d);} }
+const cloudKf=document.createElement('style');cloudKf.textContent="@keyframes cfloat{from{transform:translateX(120px)}to{transform:translateX(-130vw)}}";document.head.appendChild(cloudKf);
+let towerN=0;const towerCols=[["#e8412b","#a52a1a"],["#1d8bff","#0d5fc0"],["#ffd21e","#c79b00"],["#4caf2f","#2f7a1c"],["#9b3df2","#6a23ad"],["#ff8a1e","#c45f00"]];
+function addBlock(){towerN++;document.getElementById('towerH').textContent=towerN;const t=document.getElementById('tower');
+  const c=towerCols[towerN%towerCols.length];const b=document.createElement('div');b.className='brick';
+  b.style.cssText=`--bc:${c[0]};--bcd:${c[1]};width:${110-Math.min(towerN*2,40)}px;height:30px;`;
+  t.appendChild(b);beep(500+towerN*20,.05);if(towerN===15){party();}}
+function resetTower(){towerN=0;document.getElementById('towerH').textContent=0;document.getElementById('tower').innerHTML='';beep(300,.08);}
+
+/* ============ GAME (Roblox style, clear & big) ============ */
+const cv=document.getElementById('gameCv'),g=cv.getContext('2d');
+let W=900,H=620,cart,items,score,lives,spawnT,playing=false,raf=null,keys={},shake=0,pops=[];
+const GOOD=[{t:"שניצל",e:"🍗",bc:"#e8412b",p:10},{t:"פסטה",e:"🍝",bc:"#ffd21e",p:10},
+ {t:"טרומבון",e:"🎺",bc:"#9b3df2",p:15},{t:"שלט",e:"🎮",bc:"#1d8bff",p:15}];
+const BAD={t:"רוטב",e:"🍅",bc:"#b30000",p:0};
+function fitGame(){const wrap=document.getElementById('gameWrap');const w=wrap.clientWidth||900;W=w;H=Math.max(440,Math.min(Math.round(w*0.72),620));
+  cv.width=W;cv.height=H;if(cart)cart.y=H-58;drawBG();if(!playing)drawScene();}
+addEventListener('resize',()=>{if(document.getElementById('roblox').classList.contains('active'))fitGame();});
+function drawBG(){
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#3aa6ff");sky.addColorStop(1,"#bfe9ff");g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(255,255,255,.85)";for(let i=0;i<4;i++){const cxp=(i*257+(Date.now()/40))%(W+160)-80,cyp=50+i*46;
+    g.beginPath();g.ellipse(cxp,cyp,40,18,0,0,7);g.ellipse(cxp+30,cyp+6,30,15,0,0,7);g.ellipse(cxp-28,cyp+6,26,13,0,0,7);g.fill();}
+  g.fillStyle="#4caf2f";g.fillRect(0,H-26,W,26);g.fillStyle="#3a8a24";g.fillRect(0,H-26,W,5);
+  g.fillStyle="rgba(255,255,255,.3)";for(let x=18;x<W;x+=42){g.beginPath();g.arc(x,H-14,5,0,7);g.fill();}
+}
+function drawScene(){drawCart(W/2,H-58);}
+function rrect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawCart(x,y){const w=Math.max(90,W*0.16),h=34;
+  g.save();g.translate(x,y);
+  g.fillStyle="#0d5fc0";rrect(-w/2,-h/2+6,w,h,10);g.fill();
+  g.fillStyle="#1d8bff";rrect(-w/2,-h/2,w,h,10);g.fill();
+  g.fillStyle="rgba(255,255,255,.45)";
+  for(let i=-1;i<=1;i++){g.beginPath();g.arc(i*w*0.28,-h/2+9,6,0,7);g.fill();}
+  g.restore();return w;}
+function drawTile(it){const s=it.s;g.save();g.translate(it.x,it.y);
+  g.fillStyle=shade(it.bc,-30);rrect(-s/2,-s/2+6,s,s,12);g.fill();
+  g.fillStyle=it.bc;rrect(-s/2,-s/2,s,s,12);g.fill();
+  g.fillStyle="rgba(255,255,255,.4)";g.beginPath();g.arc(-s*0.22,-s*0.22,5,0,7);g.arc(s*0.22,-s*0.22,5,0,7);g.fill();
+  g.font=`${Math.round(s*0.42)}px serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(it.e,0,-s*0.04);
+  g.font=`900 ${Math.round(s*0.2)}px Rubik,Heebo,sans-serif`;g.fillStyle="#fff";g.fillText(it.t,0,s*0.3);
+  g.restore();}
+function shade(hex,amt){let c=hex.replace('#','');const n=parseInt(c,16);let r=(n>>16)+amt,gg=((n>>8)&255)+amt,b=(n&255)+amt;
+  r=Math.max(0,Math.min(255,r));gg=Math.max(0,Math.min(255,gg));b=Math.max(0,Math.min(255,b));return`rgb(${r},${gg},${b})`;}
+function startGame(){document.getElementById('gOver').classList.remove('show');fitGame();
+  cart={x:W/2,y:H-58,w:120};items=[];score=0;lives=3;spawnT=0;pops=[];playing=true;hud();if(raf)cancelAnimationFrame(raf);loop();}
+function stopGame(){playing=false;if(raf)cancelAnimationFrame(raf);}
+function hud(){document.getElementById('gScore').textContent=score;document.getElementById('gLives').textContent="❤".repeat(lives)||"💔";}
+function spawn(){const bad=Math.random()<0.26;const src=bad?BAD:GOOD[Math.floor(Math.random()*GOOD.length)];
+  items.push({x:40+Math.random()*(W-80),y:-40,s:Math.max(46,W*0.075),...src,bad,v:2.6+Math.random()*2.2+score*0.004});}
+function loop(){if(!playing)return;
+  drawBG();
+  let ox=0,oy=0;if(shake>0){ox=(Math.random()-.5)*shake;oy=(Math.random()-.5)*shake;shake*=.85;if(shake<.5)shake=0;}
+  g.save();g.translate(ox,oy);
+  if(keys.l)cart.x-=9;if(keys.r)cart.x+=9;
+  const cw=drawCart(cart.x,cart.y);cart.w=cw;
+  cart.x=Math.max(cw/2,Math.min(W-cw/2,cart.x));
+  spawnT++;if(spawnT>Math.max(24,56-score*0.06)){spawnT=0;spawn();}
+  for(let i=items.length-1;i>=0;i--){const it=items[i];it.y+=it.v;drawTile(it);
+    if(it.y>cart.y-30&&it.y<cart.y+30&&Math.abs(it.x-cart.x)<cw/2+it.s/2-6){
+      if(it.bad){lives--;beep(140,.2,'sawtooth',.06);shake=16;pop(it.x,it.y,"-1 ❤","#ff5a5a");if(lives<=0){g.restore();return over();}}
+      else{score+=it.p;beep(900,.05);pop(it.x,it.y,"+"+it.p,"#fff");}
+      items.splice(i,1);hud();continue;}
+    if(it.y>H+40)items.splice(i,1);}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=1.2;p.life--;g.globalAlpha=Math.max(0,p.life/40);
+    g.font="900 22px Rubik,Heebo,sans-serif";g.fillStyle=p.c;g.textAlign="center";g.fillText(p.txt,p.x,p.y);g.globalAlpha=1;
+    if(p.life<=0)pops.splice(i,1);}
+  g.restore();
+  raf=requestAnimationFrame(loop);}
+function pop(x,y,txt,c){pops.push({x,y,txt,c,life:40});}
+function over(){playing=false;if(raf)cancelAnimationFrame(raf);const ov=document.getElementById('gOver');ov.classList.add('show');
+  document.getElementById('gOverTtl').textContent="המשחק נגמר!";
+  let m=score>=200?"🏆 שיא אלוף! טמיר גאה בך":score>=100?"🎮 מעולה!":"💪 כל הכבוד, נסה שוב!";
+  document.getElementById('gOverTxt').innerHTML=`הניקוד שלך: <b style="color:#ffd21e;font-size:26px">${score}</b><br>${m}`;
+  ov.querySelector('.pip-btn').textContent="▶ שחק שוב";if(score>=200)party();}
+function ptr(e){if(!playing)return;const r=cv.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;cart.x=x*(W/r.width);}
+cv.addEventListener('mousemove',ptr);
+cv.addEventListener('touchmove',e=>{ptr(e);e.preventDefault()},{passive:false});
+cv.addEventListener('touchstart',e=>{ptr(e);e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.l=1;if(e.key==='ArrowRight')keys.r=1;});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=0;if(e.key==='ArrowRight')keys.r=0;});
+</script>
+</body>
+</html>
+ult()},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.l=1;if(e.key==='ArrowRight')keys.r=1;});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=0;if(e.key==='ArrowRight')keys.r=0;});
 </script>
 </body>
 </html>
